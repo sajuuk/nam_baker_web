@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NAM Baker</title>
+  <meta name="description" content="蒸馏复杂效果链到单个 NAM 模型" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Dynamic Chromatic-Separated Small Bokeh Orbs Background -->
+  <canvas id="chroma-bg" class="chroma-bg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Minimal Top Brand -->
+  <header class="top-nav" id="top-nav">
+    <a href="#hero" class="nav-brand">
+      <span class="nav-dot" aria-hidden="true"></span>
+      <span>NAM Baker</span>
+    </a>
+  </header>
+
+  <!-- Subtle Right Chapter Dots -->
+  <aside class="chapter-rail" id="chapter-rail" aria-label="章节导航">
+    <button class="rail-dot active" data-target="hero" aria-label="首页"></button>
+    <button class="rail-dot" data-target="step-1" aria-label="1"></button>
+    <button class="rail-dot" data-target="step-2" aria-label="2"></button>
+    <button class="rail-dot" data-target="step-3" aria-label="3"></button>
+    <button class="rail-dot" data-target="step-4" aria-label="4"></button>
+    <button class="rail-dot" data-target="download" aria-label="现在体验"></button>
+  </aside>
+
+  <!-- Full-Page Vertical Scroll -->
+  <main class="scroll-root" id="scroll-root">
+
+    <!-- Section 0: Hero -->
+    <section class="story-section hero-section" id="hero" data-chapter="0">
+      <div class="hero-inner reveal is-visible">
+        <h1 class="hero-title">NAM Baker</h1>
+        <p class="hero-subtitle">蒸馏复杂效果链到单个 NAM 模型</p>
+      </div>
+
+      <a href="#step-1" class="scroll-cue" aria-label="向下滚动">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"></path>
+          <path d="m18 13-6 6-6-6"></path>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Section 1: GIF 1 (Minimal Virtual Window Chrome) -->
+    <section class="story-section step-section" id="step-1" data-chapter="1">
+      <div class="step-container reveal">
+        <h2 class="step-title">搭建带有多个 NAM 文件和 VST3 插件的复杂效果链</h2>
+        <div class="window-frame">
+          <div class="window-bar" aria-hidden="true">
+            <span class="win-dot win-dot-close"></span>
+            <span class="win-dot win-dot-min"></span>
+            <span class="win-dot win-dot-max"></span>
+          </div>
+          <div class="window-body">
+            <img src="media/demo1_build_rig.gif" alt="搭建带有多个 NAM 文件和 VST3 插件的复杂效果链" loading="eager" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: GIF 2 (Minimal Virtual Window Chrome) -->
+    <section class="story-section step-section" id="step-2" data-chapter="2">
+      <div class="step-container reveal">
+        <h2 class="step-title">实时试听效果并进行参数修改</h2>
+        <div class="window-frame">
+          <div class="window-bar" aria-hidden="true">
+            <span class="win-dot win-dot-close"></span>
+            <span class="win-dot win-dot-min"></span>
+            <span class="win-dot win-dot-max"></span>
+          </div>
+          <div class="window-body">
+            <img src="media/demo2_realtime_di.gif" alt="实时试听效果并进行参数修改" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: GIF 3 (Minimal Virtual Window Chrome) -->
+    <section class="story-section step-section" id="step-3" data-chapter="3">
+      <div class="step-container reveal">
+        <h2 class="step-title">本地快速训练蒸馏模型并进行实时效果对比</h2>
+        <div class="window-frame">
+          <div class="window-bar" aria-hidden="true">
+            <span class="win-dot win-dot-close"></span>
+            <span class="win-dot win-dot-min"></span>
+            <span class="win-dot win-dot-max"></span>
+          </div>
+          <div class="window-body">
+            <img src="media/demo3_bake_ab.gif" alt="本地快速训练蒸馏模型并进行实时效果对比" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 3 Minimal Icons (or Custom Image via config.js -> step4Image) -->
+    <section class="story-section step-section" id="step-4" data-chapter="4">
+      <div class="step-container reveal">
+        <div class="step4-visual" id="step4-media-slot">
+          <div class="flow-icons" aria-hidden="true">
+            <div class="flow-node">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                <path d="M8 20h8M12 16v4"></path>
+              </svg>
+              <span>DAW / Plugin</span>
+            </div>
+
+            <svg class="flow-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+
+            <div class="flow-node flow-node-core">
+              <span class="flow-ext">.nam</span>
+            </div>
+
+            <svg class="flow-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+
+            <div class="flow-node">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+                <circle cx="9" cy="9" r="1.4"></circle>
+                <circle cx="15" cy="9" r="1.4"></circle>
+                <circle cx="12" cy="16" r="2.1"></circle>
+              </svg>
+              <span>Hardware Pedal</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="step-title">将 NAM 文件导入到任意设备中使用</h2>
+      </div>
+    </section>
+
+    <!-- Section 5: Experience Now (3 Pure Platform Icons Only) -->
+    <section class="story-section download-section" id="download" data-chapter="5">
+      <div class="download-container reveal">
+        <h2 class="download-title">现在体验</h2>
+
+        <div class="platform-icons">
+          <!-- Windows Icon -->
+          <a class="platform-btn" id="dl-btn-win" href="#download" data-platform="windows" aria-label="Windows" title="Windows">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.55 10.35 4.5v7.1H3V5.55Zm8.45-1.2L21 3v8.6h-9.55V4.35ZM3 12.6h7.35v7.05L3 18.6v-6Zm8.45 0H21V21l-9.55-1.35V12.6Z"/>
+            </svg>
+          </a>
+
+          <!-- Apple (macOS) Icon -->
+          <a class="platform-btn" id="dl-btn-mac" href="#download" data-platform="mac" aria-label="macOS" title="macOS">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z"/>
+            </svg>
+          </a>
+
+          <!-- Web Icon -->
+          <a class="platform-btn" id="dl-btn-web" href="#download" data-platform="web" aria-label="Web" title="Web">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.5 12h19"></path>
+              <path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5 14.5 14.5 0 0 1 3.8-9.5z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Toast for Reserved Links -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

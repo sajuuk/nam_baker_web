@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NAM Baker Web — NAM A2 Distillation Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Menu Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">NAM BAKER <span class="brand-tag">WEB</span></span>
+      <div class="menu-group">
+        <button class="menu-btn" id="btn-demo">Demo Rig</button>
+        <button class="menu-btn" id="btn-new" data-i18n="menu.new_chain">New Recipe</button>
+        <button class="menu-btn" id="btn-open" data-i18n="menu.open_recipe">Open Recipe</button>
+        <button class="menu-btn" id="btn-save" data-i18n="menu.save_recipe">Save Recipe</button>
+        <button class="menu-btn" id="btn-prefs" data-i18n="menu.preferences">Preferences</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="dag-status" class="status-pill status-neutral">Empty Canvas</span>
+      <span id="backend-badge" class="backend-pill">Loading WASM…</span>
+    </div>
+  </header>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="file-recipe" accept=".json,.nambake.json" hidden />
+  <input type="file" id="file-model" accept=".nam,.namb,.zip" hidden />
+  <input type="file" id="file-wav" accept=".wav,audio/wav" hidden />
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Column: Canvas + Pedal Dock + Bottom Audition/Waveform -->
+    <div class="main-col">
+      <!-- DAG Canvas (no grid lines, clean studio board) -->
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div class="canvas-stage" id="canvas-stage">
+          <svg class="cable-layer" id="cable-layer"></svg>
+          <div class="node-layer" id="node-layer"></div>
+        </div>
+        <div class="drop-overlay" id="drop-overlay">Drop .nam / .namb / .zip / .nambake.json</div>
+        <div class="canvas-controls">
+          <button class="icon-btn" id="btn-zoom-in" title="Zoom In">+</button>
+          <button class="icon-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+          <button class="icon-btn" id="btn-zoom-reset" title="Reset View">1:1</button>
+        </div>
+      </div>
+
+      <!-- Middle Pedal Dock (miniature full-shape skeuomorphic pedals) -->
+      <div class="pedal-dock" id="pedal-dock"></div>
+
+      <!-- Bottom Audition & Waveform Bar -->
+      <div class="audition-bar">
+        <div class="audition-controls">
+          <button class="rec-pill" id="btn-audio-toggle">
+            <span class="rec-dot"></span>
+            <span id="btn-audio-label">INPUT</span>
+          </button>
+
+          <select class="compact-select" id="sel-audio-mode">
+            <option value="di_clean">DI: Clean Chords</option>
+            <option value="di_rock">DI: Rock Riff</option>
+            <option value="wav">Custom WAV</option>
+            <option value="live">Live Guitar</option>
+          </select>
+
+          <button class="mini-btn" id="btn-load-wav" hidden>WAV…</button>
+
+          <div class="ab-group" id="ab-group">
+            <button class="ab-btn active" data-src="0">Teacher</button>
+            <button class="ab-btn" data-src="2" disabled>A2-Lite</button>
+          </div>
+        </div>
+
+        <div class="waveform-wrap">
+          <canvas id="waveform-canvas"></canvas>
+          <span class="waveform-meta" id="waveform-meta"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-Sheet Backdrop -->
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+    <!-- Right Dock (Desktop Sidebar / Mobile Slide-Up Bottom Sheet) -->
+    <aside class="right-dock" id="right-dock" data-mobile-tab="bake">
+      <div class="sheet-header" id="sheet-header">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-bar">
+          <div class="sheet-tabs">
+            <button class="sheet-tab" id="sheet-tab-inspector" data-tab="inspector" data-i18n="tab.inspector">Node Inspector</button>
+            <button class="sheet-tab active" id="sheet-tab-bake" data-tab="bake" data-i18n="tab.bake">Bake to NAM2</button>
+          </div>
+          <button class="icon-btn sheet-close-btn" id="sheet-close" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <section class="panel inspector-panel">
+        <div class="panel-header" id="inspector-title">Inspector</div>
+        <div class="panel-body" id="inspector-body">
+          <div class="empty-hint">Select a pedal on the canvas.</div>
+        </div>
+      </section>
+
+      <section class="panel bake-panel">
+        <div class="panel-header" data-i18n="tab.bake">Bake to NAM2 (Web Demo)</div>
+        <div class="panel-body">
+          <div class="form-row">
+            <label data-i18n="bake.target_format">Target Format</label>
+            <select id="bake-mode" disabled>
+              <option value="2" selected>A2-Lite (3ch · Web Demo)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="bake.backend">Backend</label>
+            <select id="bake-backend">
+              <option value="auto">Auto (WebGPU → WASM SIMD128)</option>
+              <option value="webgpu">WebGPU GPU (WGSL)</option>
+              <option value="wasm">WASM SIMD128 (CPU)</option>
+            </select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label data-i18n="bake.epochs">Epochs</label>
+              <input type="number" id="bake-epochs" value="60" min="1" max="1000" />
+            </div>
+            <div class="form-row">
+              <label data-i18n="bake.batch_size">Batch Size</label>
+              <input type="number" id="bake-batch" value="8" min="1" max="64" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>Duration (s)</label>
+              <input type="number" id="bake-duration" value="40" min="10" max="180" />
+            </div>
+            <div class="form-row">
+              <label data-i18n="bake.target_esr">Target ESR Stop</label>
+              <input type="number" id="bake-target-esr" value="0.005" step="0.001" min="0" max="1" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label data-i18n="bake.model_name">Model Name</label>
+            <input type="text" id="bake-name" value="Baked Rig" />
+          </div>
+
+          <div class="bake-actions">
+            <button class="primary-btn" id="btn-bake-start" data-i18n="bake.start_btn">Bake Rig to NAM2</button>
+            <button class="stop-btn" id="btn-bake-stop" hidden data-i18n="bake.stop_btn">Stop &amp; Save Best</button>
+          </div>
+
+          <!-- Worker Progress (A2-Lite Demo) -->
+          <div class="bake-progress" id="bake-progress" hidden>
+            <div class="prog-status" id="bake-stage-text">Preparing…</div>
+
+            <div class="tier-prog" id="prog-lite-wrap">
+              <div class="tier-prog-head">
+                <span>A2-Lite (3ch)</span>
+                <span id="prog-lite-meta">—</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill fill-lite" id="prog-lite-bar"></div></div>
+            </div>
+          </div>
+
+          <!-- Export Buttons -->
+          <div class="export-row" id="export-row" hidden>
+            <button class="export-btn" id="btn-dl-nam">Download .nam</button>
+            <button class="export-btn" id="btn-dl-namb-lite" hidden>.namb Lite</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Menu Bar (collapsed Inspector & Bake triggers) -->
+  <nav class="mobile-bottom-bar" id="mobile-bottom-bar" aria-label="Mobile Panel Menu">
+    <button class="mob-bar-btn" id="btn-mob-inspector" data-tab="inspector">
+      <span class="mob-bar-label" data-i18n="tab.inspector">Node Inspector</span>
+      <span class="mob-bar-chip" id="mob-inspector-chip" hidden></span>
+      <span class="mob-chevron" aria-hidden="true">▲</span>
+    </button>
+    <button class="mob-bar-btn mob-bar-bake" id="btn-mob-bake" data-tab="bake">
+      <span class="mob-bake-dot" id="mob-bake-dot" hidden></span>
+      <span class="mob-bar-label" data-i18n="tab.bake">Bake to NAM2</span>
+      <span class="mob-bar-chip mob-bake-badge" id="mob-bake-badge" hidden></span>
+      <span class="mob-chevron" aria-hidden="true">▲</span>
+    </button>
+  </nav>
+
+  <!-- Context Menu -->
+  <div class="ctx-menu" id="ctx-menu" hidden>
+    <button id="ctx-dup" data-i18n="ctx.duplicate">Duplicate Pedal</button>
+    <button id="ctx-bypass" data-i18n="ctx.toggle_bypass">Toggle Bypass</button>
+    <button id="ctx-del" class="danger" data-i18n="ctx.delete">Delete Pedal</button>
+  </div>
+
+  <!-- Preferences Modal -->
+  <div class="modal-backdrop" id="prefs-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <span data-i18n="menu.preferences">Preferences</span>
+        <button class="icon-btn" id="prefs-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label data-i18n="pref.theme">Theme</label>
+          <select id="pref-theme">
+            <option value="light" data-i18n="pref.theme_light">Light (White Studio)</option>
+            <option value="dark" data-i18n="pref.theme_dark">Dark Studio</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="pref.language">Language</label>
+          <select id="pref-lang">
+            <option value="en">English</option>
+            <option value="zh_CN">简体中文</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="pref.input_device">Input Device</label>
+          <select id="pref-input-dev">
+            <option value="" data-i18n="pref.system_default">System Default</option>
+          </select>
+        </div>
+        <div class="prefs-note">
+          Web Demo runs 100% locally in your browser (A2-Lite 3ch) via WebGPU Compute Shaders, WebAssembly SIMD128 &amp; Web Audio.<br />
+          For A2-Full (8ch), Packed Dual-Tier, VST3 plugin baking, ASIO ultra-low latency, and native CUDA acceleration, use the Desktop edition.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="nam_baker_wasm.js"></script>
+  <script src="webgpu_trainer.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
